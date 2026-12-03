@@ -3,7 +3,6 @@ import { notFound } from 'next/navigation';
 import { getPostData, getAllPostIds } from '@/lib/posts';
 
 export const dynamicParams = true;
-export const dynamic = 'force-dynamic';
 
 /**
  * Genera de forma estática los parámetros de ruta en tiempo de compilación (SSG)
