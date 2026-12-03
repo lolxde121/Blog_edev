@@ -2,11 +2,14 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getPostData, getAllPostIds } from '@/lib/posts';
 
+export const dynamicParams = true;
+export const dynamic = 'force-dynamic';
+
 /**
  * Genera de forma estática los parámetros de ruta en tiempo de compilación (SSG)
  */
 export async function generateStaticParams() {
-  const posts = getAllPostIds();
+  const posts = await getAllPostIds();
   return posts.map((post) => ({
     id: post.id,
   }));
@@ -49,6 +52,13 @@ export default async function Post({ params }) {
       </Link>
 
       <header className="post-header">
+        {postData.cover_image && (
+          <img
+            src={postData.cover_image}
+            alt={postData.title}
+            style={{ width: '100%', maxHeight: '360px', objectFit: 'cover', borderRadius: '14px', marginBottom: '1.25rem' }}
+          />
+        )}
         <h1>{postData.title}</h1>
         <div className="post-meta">
           <time dateTime={postData.date}>

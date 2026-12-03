@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import { getSortedPostsData } from '@/lib/posts';
 
-export default function Home() {
-  const allPosts = getSortedPostsData();
+export const dynamic = 'force-dynamic';
+
+export default async function Home() {
+  const allPosts = await getSortedPostsData();
 
   /* ==========================================================================
      📌 CONFIGURACIÓN DE TU PERFIL / INFORMACIÓN PERSONAL
