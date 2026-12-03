@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Edev — Vistas Figma (Mobile & Desktop)</title>
+  <style>
+    /* ========================
+       RESET & BASE
+    ======================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif;
+      background: #111827;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 2rem 1rem 4rem;
+      gap: 2.5rem;
+    }
+
+    /* ========================
+       TOOLBAR
+    ======================== */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: #1f2937;
+      border: 1px solid #374151;
+      border-radius: 12px;
+      padding: 0.75rem 1.5rem;
+      position: sticky;
+      top: 1rem;
+      z-index: 999;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+    .toolbar span {
+      color: #9ca3af;
+      font-size: 0.875rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .tab-btn {
+      padding: 0.45rem 1.25rem;
+      border-radius: 8px;
+      border: 1px solid #374151;
+      background: transparent;
+      color: #9ca3af;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: #38bdf8;
+      border-color: #38bdf8;
+      color: #0b172a;
+    }
+    .tab-btn:hover:not(.active) {
+      border-color: #38bdf8;
+      color: #38bdf8;
+    }
+
+    /* ========================
+       FRAME WRAPPER
+    ======================== */
+    .frame-wrapper {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+    .frame-wrapper.visible { display: flex; }
+
+    .frame-label {
+      color: #6b7280;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* ========================
+       DEVICE FRAME - DESKTOP
+    ======================== */
+    .desktop-frame {
+      width: 1280px;
+      max-width: 98vw;
+      border-radius: 14px;
+      border: 2px solid #374151;
+      background: #070f1d;
+      overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.05);
+    }
+    .browser-chrome {
+      background: #1a2332;
+      padding: 0.65rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      border-bottom: 1px solid #2d3f58;
+    }
+    .browser-dots { display: flex; gap: 6px; }
+    .dot {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+    }
+    .dot-red   { background: #ff5f57; }
+    .dot-yellow{ background: #ffbd2e; }
+    .dot-green { background: #28c840; }
+    .address-bar {
+      flex: 1;
+      background: #0e1e36;
+      border: 1px solid #1e3659;
+      border-radius: 6px;
+      padding: 0.3rem 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .address-bar span {
+      color: #64748b;
+      font-size: 0.78rem;
+    }
+    .address-bar .url { color: #94a3b8; }
+
+    /* ========================
+       DEVICE FRAME - MOBILE
+    ======================== */
+    .mobile-frame {
+      width: 390px;
+      max-width: 96vw;
+      border-radius: 44px;
+      border: 8px solid #1e293b;
+      background: #070f1d;
+      overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.7), inset 0 0 0 2px #0f172a, 0 0 0 1px #374151;
+      position: relative;
+    }
+    .mobile-notch {
+      background: #070f1d;
+      display: flex;
+      justify-content: center;
+      padding: 0.75rem 0 0.35rem;
+    }
+    .notch-pill {
+      width: 120px; height: 30px;
+      background: #0b1628;
+      border-radius: 20px;
+      border: 1px solid #1e3659;
+    }
+    .mobile-status-bar {
+      background: rgba(7, 15, 29, 0.95);
+      padding: 0.1rem 1.5rem 0.4rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .status-time { color: #f8fafc; font-size: 0.8rem; font-weight: 700; }
+    .status-icons { display: flex; gap: 4px; align-items: center; }
+    .status-icons span { color: #f8fafc; font-size: 0.7rem; }
+
+    /* ========================
+       SHARED BLOG STYLES (inside frames)
+    ======================== */
+    :root {
+      --bg-color: #070f1d;
+      --card-bg: #0e1e36;
+      --card-bg-hover: #122543;
+      --card-border: #1e3659;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-secondary: #cbd5e1;
+      --primary: #38bdf8;
+      --primary-hover: #7dd3fc;
+      --badge-bg: rgba(56,189,248,0.08);
+      --badge-border: rgba(56,189,248,0.2);
+      --badge-text: #7dd3fc;
+    }
+
+    .blog-view {
+      background: var(--bg-color);
+      background-image:
+        radial-gradient(at 15% 15%, rgba(2,132,199,0.15) 0px, transparent 50%),
+        radial-gradient(at 85% 85%, rgba(14,165,233,0.1) 0px, transparent 50%),
+        linear-gradient(180deg, #070f1d 0%, #0b172a 100%);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+      overflow-y: auto;
+    }
+
+    /* ---- Nav ---- */
+    .blog-header {
+      border-bottom: 1px solid var(--card-border);
+      background: rgba(7,15,29,0.85);
+      backdrop-filter: blur(14px);
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      text-decoration: none;
+    }
+    .brand-icon {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+      border: 1px solid #38bdf8;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+      box-shadow: 0 0 12px rgba(56,189,248,0.3);
+    }
+    .brand-text {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(120deg, #ffffff 30%, #7dd3fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .blog-nav { display: flex; gap: 1.25rem; align-items: center; }
+    .blog-nav a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    /* ---- Content ---- */
+    .blog-main { padding: 2rem 1.5rem; max-width: 820px; margin: 0 auto; }
+
+    /* ---- Profile Card ---- */
+    .profile-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 2rem;
+      display: flex;
+      gap: 2rem;
+      align-items: center;
+      margin-bottom: 2.5rem;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5), 0 0 20px rgba(2,132,199,0.1);
+    }
+    .profile-card::before {
+      content: '';
+      position: absolute;
+      top: -50px; right: -50px;
+      width: 140px; height: 140px;
+      background: radial-gradient(circle, rgba(56,189,248,0.18) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .avatar-wrapper { position: relative; flex-shrink: 0; }
+    .avatar-glow {
+      position: absolute; inset: -4px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8, #0369a1);
+      opacity: 0.7;
+      filter: blur(8px);
+    }
+    .avatar-img {
+      width: 110px; height: 110px;
+      border-radius: 50%;
+      border: 3px solid #38bdf8;
+      position: relative;
+      z-index: 1;
+      background: linear-gradient(135deg, #0f2744, #1e3a5f);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.5rem;
+      overflow: hidden;
+    }
+    .profile-info { flex: 1; display: flex; flex-direction: column; gap: 0.55rem; }
+    .status-badge {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      font-size: 0.72rem; font-weight: 600;
+      color: #34d399;
+      background: rgba(52,211,153,0.1);
+      border: 1px solid rgba(52,211,153,0.25);
+      padding: 0.18rem 0.6rem; border-radius: 9999px;
+      width: fit-content;
+    }
+    .status-dot {
+      width: 7px; height: 7px;
+      background: #34d399;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #34d399;
+    }
+    .profile-name {
+      font-size: 1.75rem; font-weight: 800;
+      letter-spacing: -0.02em; color: var(--text-main);
+    }
+    .profile-role { color: var(--primary); font-size: 0.9rem; font-weight: 600; }
+    .profile-bio { color: var(--text-secondary); font-size: 0.9rem; line-height: 1.55; }
+    .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.2rem; }
+    .tag {
+      background: var(--badge-bg);
+      border: 1px solid var(--badge-border);
+      color: var(--badge-text);
+      font-size: 0.72rem; font-weight: 500;
+      padding: 0.18rem 0.55rem; border-radius: 6px;
+    }
+    .social-links { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.4rem; }
+    .social-btn {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      font-size: 0.78rem; font-weight: 600;
+      color: var(--text-main);
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--card-border);
+      padding: 0.3rem 0.7rem; border-radius: 8px;
+      text-decoration: none;
+    }
+
+    /* ---- Articles ---- */
+    .section-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1.25rem;
+    }
+    .section-title {
+      font-size: 1.4rem; font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .section-title::before {
+      content: '';
+      display: inline-block;
+      width: 4px; height: 20px;
+      background: var(--primary); border-radius: 2px;
+    }
+    .count-badge {
+      font-size: 0.8rem; color: var(--text-muted);
+      background: var(--card-bg);
+      padding: 0.18rem 0.55rem; border-radius: 9999px;
+      border: 1px solid var(--card-border);
+    }
+    .posts-list { list-style: none; display: flex; flex-direction: column; gap: 1.1rem; }
+    .post-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      display: flex; flex-direction: column;
+    }
+    .post-title {
+      font-size: 1.25rem; font-weight: 700;
+      color: var(--text-main); margin-bottom: 0.4rem;
+    }
+    .post-meta {
+      display: flex; align-items: center; gap: 0.5rem;
+      font-size: 0.8rem; color: var(--text-muted);
+      margin-bottom: 0.75rem;
+    }
+    .post-desc {
+      color: var(--text-secondary);
+      font-size: 0.9rem; line-height: 1.55;
+      margin-bottom: 1rem;
+    }
+    .read-more {
+      color: var(--primary);
+      font-size: 0.85rem; font-weight: 600;
+      width: fit-content;
+    }
+
+    /* ---- Footer ---- */
+    .blog-footer {
+      border-top: 1px solid var(--card-border);
+      padding: 1.5rem;
+      background: rgba(7,15,29,0.9);
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;
+    }
+    .blog-footer p { color: var(--text-muted); font-size: 0.8rem; }
+
+    /* ========================
+       MOBILE OVERRIDES
+    ======================== */
+    .mobile-view .profile-card {
+      flex-direction: column;
+      text-align: center;
+      padding: 1.5rem 1.1rem;
+      gap: 1.1rem;
+    }
+    .mobile-view .profile-info { align-items: center; }
+    .mobile-view .tags { justify-content: center; }
+    .mobile-view .social-links { justify-content: center; }
+    .mobile-view .profile-name { font-size: 1.5rem; }
+    .mobile-view .blog-main { padding: 1.25rem 1rem; }
+    .mobile-view .post-title { font-size: 1.1rem; }
+    .mobile-view .blog-footer { flex-direction: column; text-align: center; }
+    .mobile-view .blog-nav { gap: 0.75rem; }
+    .mobile-view .section-title { font-size: 1.2rem; }
+    .mobile-view .avatar-img { width: 90px; height: 90px; font-size: 2rem; }
+    .mobile-view .blog-header { padding: 0.75rem 1rem; }
+    .mobile-view .blog-nav a { font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+
+  <!-- ========================
+       TOOLBAR
+  ======================== -->
+  <div class="toolbar">
+    <span>🎨 Edev — Vistas Figma</span>
+    <button class="tab-btn active" onclick="showView('desktop')">🖥 Desktop (1280px)</button>
+    <button class="tab-btn" onclick="showView('mobile')">📱 Mobile (390px)</button>
+    <button class="tab-btn" onclick="showView('both')">⊞ Ambas</button>
+  </div>
+
+  <!-- ========================
+       DESKTOP FRAME
+  ======================== -->
+  <div class="frame-wrapper visible" id="wrapper-desktop">
+    <div class="frame-label">🖥 Desktop Web — 1280 × 900 px</div>
+    <div class="desktop-frame">
+      <!-- Browser chrome -->
+      <div class="browser-chrome">
+        <div class="browser-dots">
+          <div class="dot dot-red"></div>
+          <div class="dot dot-yellow"></div>
+          <div class="dot dot-green"></div>
+        </div>
+        <div class="address-bar">
+          <span>🔒</span>
+          <span class="url">edev.vercel.app</span>
+        </div>
+      </div>
+
+      <!-- Blog content -->
+      <div class="blog-view" style="height: 860px; overflow-y: auto;">
+        <!-- Header -->
+        <header class="blog-header">
+          <a class="brand" href="#">
+            <div class="brand-icon">⚡</div>
+            <span class="brand-text">Edev</span>
+          </a>
+          <nav class="blog-nav">
+            <a href="#">Inicio</a>
+            <a href="#">GitHub</a>
+          </nav>
+        </header>
+
+        <!-- Main -->
+        <main class="blog-main">
+          <!-- Profile -->
+          <div class="profile-card">
+            <div class="avatar-wrapper">
+              <div class="avatar-glow"></div>
+              <div class="avatar-img">👨‍💻</div>
+            </div>
+            <div class="profile-info">
+              <span class="status-badge">
+                <span class="status-dot"></span>
+                Disponible para nuevos proyectos
+              </span>
+              <h1 class="profile-name">Edgar</h1>
+              <p class="profile-role">Desarrollador de Software &amp; Tech Enthusiast</p>
+              <p class="profile-bio">¡Hola! 👋 Bienvenido a mi blog personal. Aquí comparto notas, artículos y aprendizajes sobre desarrollo de software, algoritmos, proyectos y tecnología.</p>
+              <div class="tags">
+                <span class="tag">Next.js</span>
+                <span class="tag">React</span>
+                <span class="tag">JavaScript</span>
+                <span class="tag">Algoritmos</span>
+                <span class="tag">Frontend / Backend</span>
+              </div>
+              <div class="social-links">
+                <a class="social-btn" href="#">💻 GitHub</a>
+                <a class="social-btn" href="#">💼 LinkedIn</a>
+                <a class="social-btn" href="#">✉️ Email</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Articles -->
+          <div class="section-header">
+            <h2 class="section-title">Artículos Recientes</h2>
+            <span class="count-badge">3 artículos</span>
+          </div>
+          <ul class="posts-list">
+            <li class="post-card">
+              <div class="post-title">Introducción a los Algoritmos de Búsqueda en JavaScript</div>
+              <div class="post-meta"><span>📅</span> 15 de septiembre de 2025</div>
+              <p class="post-desc">Exploramos los algoritmos de búsqueda más comunes: lineal y binaria, sus diferencias de complejidad y cuándo usar cada uno en proyectos reales.</p>
+              <span class="read-more">Leer artículo completo →</span>
+            </li>
+            <li class="post-card">
+              <div class="post-title">Construyendo un Blog con Next.js App Router y Markdown</div>
+              <div class="post-meta"><span>📅</span> 3 de septiembre de 2025</div>
+              <p class="post-desc">Guía paso a paso para crear un blog personal estático usando Next.js 14 con App Router, leyendo archivos Markdown locales como fuente de datos.</p>
+              <span class="read-more">Leer artículo completo →</span>
+            </li>
+            <li class="post-card">
+              <div class="post-title">Patrones de Diseño en JavaScript: Factory y Singleton</div>
+              <div class="post-meta"><span>📅</span> 20 de agosto de 2025</div>
+              <p class="post-desc">Analizamos dos patrones de diseño fundamentales para organizar y estructurar aplicaciones JavaScript escalables y mantenibles.</p>
+              <span class="read-more">Leer artículo completo →</span>
+            </li>
+          </ul>
+        </main>
+
+        <!-- Footer -->
+        <footer class="blog-footer">
+          <p>© 2026 Edev. Desarrollado con Next.js.</p>
+          <p>Explorando código, algoritmos y diseño marino 🌊</p>
+        </footer>
+      </div><!-- /blog-view -->
+    </div><!-- /desktop-frame -->
+  </div><!-- /wrapper-desktop -->
+
+
+  <!-- ========================
+       MOBILE FRAME
+  ======================== -->
+  <div class="frame-wrapper" id="wrapper-mobile">
+    <div class="frame-label">📱 Mobile Web — 390 × 844 px (iPhone 14)</div>
+    <div class="mobile-frame">
+      <!-- Notch -->
+      <div class="mobile-notch">
+        <div class="notch-pill"></div>
+      </div>
+      <!-- Status bar -->
+      <div class="mobile-status-bar">
+        <span class="status-time">9:41</span>
+        <div class="status-icons">
+          <span>●●●</span>
+          <span>WiFi</span>
+          <span>🔋</span>
+        </div>
+      </div>
+
+      <!-- Blog content -->
+      <div class="blog-view mobile-view" style="height: 700px; overflow-y: auto;">
+        <!-- Header -->
+        <header class="blog-header">
+          <a class="brand" href="#">
+            <div class="brand-icon" style="width:28px;height:28px;font-size:0.85rem;">⚡</div>
+            <span class="brand-text" style="font-size:1rem;">Edev</span>
+          </a>
+          <nav class="blog-nav">
+            <a href="#">Inicio</a>
+            <a href="#">GitHub</a>
+          </nav>
+        </header>
+
+        <!-- Main -->
+        <main class="blog-main mobile-view">
+          <!-- Profile -->
+          <div class="profile-card mobile-view">
+            <div class="avatar-wrapper">
+              <div class="avatar-glow"></div>
+              <div class="avatar-img" style="width:90px;height:90px;font-size:2rem;">👨‍💻</div>
+            </div>
+            <div class="profile-info">
+              <span class="status-badge" style="margin:0 auto;">
+                <span class="status-dot"></span>
+                Disponible para nuevos proyectos
+              </span>
+              <h1 class="profile-name" style="font-size:1.5rem;">Edgar</h1>
+              <p class="profile-role" style="font-size:0.82rem;">Desarrollador de Software &amp; Tech Enthusiast</p>
+              <p class="profile-bio" style="font-size:0.82rem;">¡Hola! 👋 Bienvenido a mi blog personal. Aquí comparto notas sobre desarrollo de software y tecnología.</p>
+              <div class="tags" style="justify-content:center;">
+                <span class="tag">Next.js</span>
+                <span class="tag">React</span>
+                <span class="tag">JavaScript</span>
+                <span class="tag">Algoritmos</span>
+              </div>
+              <div class="social-links" style="justify-content:center;">
+                <a class="social-btn" href="#">💻 GitHub</a>
+                <a class="social-btn" href="#">💼 LinkedIn</a>
+                <a class="social-btn" href="#">✉️ Email</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Articles -->
+          <div class="section-header">
+            <h2 class="section-title" style="font-size:1.2rem;">Artículos Recientes</h2>
+            <span class="count-badge">3</span>
+          </div>
+          <ul class="posts-list">
+            <li class="post-card" style="padding:1.1rem;">
+              <div class="post-title" style="font-size:1rem;">Introducción a Algoritmos de Búsqueda en JavaScript</div>
+              <div class="post-meta"><span>📅</span> 15 sept 2025</div>
+              <p class="post-desc" style="font-size:0.82rem;">Búsqueda lineal y binaria: diferencias y cuándo usar cada una.</p>
+              <span class="read-more" style="font-size:0.8rem;">Leer artículo →</span>
+            </li>
+            <li class="post-card" style="padding:1.1rem;">
+              <div class="post-title" style="font-size:1rem;">Blog con Next.js App Router y Markdown</div>
+              <div class="post-meta"><span>📅</span> 3 sept 2025</div>
+              <p class="post-desc" style="font-size:0.82rem;">Guía para crear un blog estático con Next.js 14 y archivos Markdown.</p>
+              <span class="read-more" style="font-size:0.8rem;">Leer artículo →</span>
+            </li>
+            <li class="post-card" style="padding:1.1rem;">
+              <div class="post-title" style="font-size:1rem;">Patrones: Factory y Singleton en JavaScript</div>
+              <div class="post-meta"><span>📅</span> 20 ago 2025</div>
+              <p class="post-desc" style="font-size:0.82rem;">Dos patrones fundamentales para apps JavaScript escalables.</p>
+              <span class="read-more" style="font-size:0.8rem;">Leer artículo →</span>
+            </li>
+          </ul>
+        </main>
+
+        <!-- Footer -->
+        <footer class="blog-footer" style="flex-direction:column;text-align:center;padding:1rem;">
+          <p>© 2026 Edev. Desarrollado con Next.js.</p>
+          <p>Explorando código y tecnología 🌊</p>
+        </footer>
+      </div><!-- /blog-view -->
+    </div><!-- /mobile-frame -->
+  </div><!-- /wrapper-mobile -->
+
+
+  <script>
+    function showView(mode) {
+      const dw = document.getElementById('wrapper-desktop');
+      const mw = document.getElementById('wrapper-mobile');
+      const btns = document.querySelectorAll('.tab-btn');
+      btns.forEach(b => b.classList.remove('active'));
+
+      if (mode === 'desktop') {
+        dw.style.display = 'flex';
+        mw.style.display = 'none';
+        btns[0].classList.add('active');
+      } else if (mode === 'mobile') {
+        dw.style.display = 'none';
+        mw.style.display = 'flex';
+        btns[1].classList.add('active');
+      } else {
+        dw.style.display = 'flex';
+        mw.style.display = 'flex';
+        btns[2].classList.add('active');
+        document.querySelector('body').style.flexDirection = 'column';
+      }
+    }
+  </script>
+</body>
+</html>

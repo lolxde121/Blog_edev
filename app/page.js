@@ -99,8 +99,17 @@ export default async function Home() {
           </div>
         ) : (
           <ul className="posts-list">
-            {allPosts.map(({ id, date, title, description }) => (
+            {allPosts.map(({ id, date, title, description, cover_image }) => (
               <li key={id} className="post-card">
+                {cover_image && (
+                  <Link href={`/posts/${id}`} className="post-card-cover-link">
+                    <img
+                      src={cover_image}
+                      alt={title}
+                      className="post-card-cover"
+                    />
+                  </Link>
+                )}
                 <h2>
                   <Link href={`/posts/${id}`}>{title}</Link>
                 </h2>

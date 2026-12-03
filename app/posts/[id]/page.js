@@ -70,6 +70,14 @@ export default async function Post({ params }) {
         </div>
       </header>
 
+      {postData.cover_image && (
+        <img
+          src={postData.cover_image}
+          alt={postData.title}
+          className="post-cover-img"
+        />
+      )}
+
       <div
         className="markdown-content"
         dangerouslySetInnerHTML={{ __html: postData.contentHtml }}
