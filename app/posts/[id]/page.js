@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getPostData, getAllPostIds } from '@/lib/posts';
+import PostTracker from '@/app/components/PostTracker';
 
 export const dynamicParams = true;
 
@@ -82,6 +83,7 @@ export default async function Post({ params }) {
         className="markdown-content"
         dangerouslySetInnerHTML={{ __html: postData.contentHtml }}
       />
+      <PostTracker slug={id} />
     </article>
   );
 }
